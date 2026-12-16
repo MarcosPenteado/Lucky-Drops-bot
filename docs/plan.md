@@ -16,7 +16,9 @@
 - Players ordered by total desc; ties by name; players with no drops appear with 0.
 - No minimum value enforced.
 - Title default: `Lucky Drop da rapaziada (de qualquer fonte acima de 5 div) POE 2 <liga>`.
-- Not a git repo: skip commit steps.
+- Commit at the end of each task on branch `feature/lucky-bot` (stage only your task's files).
+- Board title is derived from the active league name: the Global title format with `<liga>` = league name. The importer sets the league name from the pasted title's last token (`1.0`).
+- Run tests with `python -m pytest`. Python 3.15 is installed.
 
 ## Review Focus
 1. Pasted message has irregular values (`( 20 div)`, `20 dIv`, `6div`, `10 div` without parens, extra parens like `(mecanica da liga boss final) 8div`) — importer must parse all of them.
