@@ -163,7 +163,7 @@ class LuckyBot(commands.Bot):
         )
         try:
             await msg.unpin()
-        except discord.HTTPException as e:  # NotFound / Forbidden included
+        except Exception as e:  # NotFound / Forbidden / anything: best effort
             log.info("não consegui desafixar o placar antigo: %s", e)
 
     async def post_board(self, channel: discord.abc.Messageable) -> bool:
