@@ -53,13 +53,51 @@ def test_new_league_isolates_drops(st):
     st.add_drop(p, "x", 5, 1)
     lg = st.new_league("2.0")
     assert lg.name == "2.0" and st.active_league().id == lg.id
-    assert st.standings() == []
+    assert st.standings() == [("A", 0, [])]
     st.set_board(1, 2)
     assert st.active_league().board_message_id == 2
     assert st.active_league().board_channel_id == 1
     p2 = st.get_or_create_player("A", None)
     assert p2 != p
     assert st.undo_last(1) is None
+
+
+def test_new_league_copies_players_with_discord_ids(st):
+    st.get_or_create_player("Paylon", 42)
+    st.get_or_create_player("Seedola", None)
+    old = st.active_league().id
+    st.new_league("2.0")
+    res = st.standings()
+    assert sorted(n for n, _, _ in res) == ["Paylon", "Seedola"]
+    assert all(t == 0 and d == [] for _, t, d in res)
+    pid = st.find_player_by_discord_id(42)
+    assert pid is not None
+    assert st.find_player_by_name("paylon") == (pid, 42)
+    # the old league's rows are untouched
+    n_old = st._db.execute(
+        "SELECT COUNT(*) FROM players WHERE league_id = ?", (old,)
+    ).fetchone()[0]
+    assert n_old == 2
+
+
+def test_find_player_by_name(st):
+    assert st.find_player_by_name("Nidi") is None
+    p = st.get_or_create_player("Nidi", None)
+    assert st.find_player_by_name("NIDI") == (p, None)
+    st.get_or_create_player("Nidi", 9)
+    assert st.find_player_by_name("nidi") == (p, 9)
+    # lookup never creates rows
+    st.find_player_by_name("Ninguem")
+    assert len(st.standings()) == 1
+
+
+def test_standings_ties_after_rounding(st):
+    z = st.get_or_create_player("Zed", None)
+    a = st.get_or_create_player("alice", None)
+    st.add_drop(z, "a", 0.1, 1)
+    st.add_drop(z, "b", 0.2, 1)  # 0.30000000000000004
+    st.add_drop(a, "c", 0.3, 1)
+    assert [r[0] for r in st.standings()] == ["alice", "Zed"]
 
 
 def test_remove_drop(st):

@@ -58,6 +58,23 @@ def test_truncation_marker_count_matches_hidden():
     assert f"… +{59 - shown} itens" in out
 
 
+def test_escape_applies_to_names_and_items_only():
+    esc = lambda s: s.replace("*", "\\*")  # noqa: E731
+    st = [("**Bold**", 5.0, [_d(1, "*Orb*", 5)])]
+    out = render_board("T *x*", st, escape=esc)
+    assert out.startswith("T *x*\n\n")
+    assert "\\*\\*Bold\\*\\* — 5 div" in out
+    assert "• \\*Orb\\* (5 div)" in out
+
+
+def test_escape_respects_limit():
+    esc = lambda s: s.replace("_", "\\_")  # noqa: E731
+    drops = [_d(i, "a_b_c_d_e_f", 5) for i in range(1, 200)]
+    out = render_board("T", [("P_P", 995.0, drops)], limit=500, escape=esc)
+    assert len(out) <= 500
+    assert "P\\_P — 995 div" in out
+
+
 def test_headers_alone_exceed_limit_hard_cut():
     st = [(f"Player{i}", 1.0, [_d(i, "x", 1)]) for i in range(50)]
     out = render_board("T", st, limit=100)

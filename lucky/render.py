@@ -1,6 +1,8 @@
 """Pure text rendering of the scoreboard (no Discord dependency)."""
 from __future__ import annotations
 
+from collections.abc import Callable
+
 
 def fmt_div(v: float) -> str:
     """Format a div value: round to 2 decimals, drop trailing zeros."""
@@ -8,12 +10,21 @@ def fmt_div(v: float) -> str:
     return "0" if s in ("", "-0") else s
 
 
-def render_board(title: str, standings, limit: int = 4096) -> str:
-    """Render the board; oldest item lines are hidden when over `limit`."""
+def _identity(s: str) -> str:
+    return s
+
+
+def render_board(title: str, standings, limit: int = 4096,
+                 escape: Callable[[str], str] = _identity) -> str:
+    """Render the board; oldest item lines are hidden when over `limit`.
+
+    `escape` is applied to player names and item names (not the title), e.g.
+    discord.utils.escape_markdown; the limit counts the escaped text.
+    """
     players = []
     for name, total, drops in standings:
-        header = f"{name} — {fmt_div(total)} div"
-        items = [f"• {d.item} ({fmt_div(d.value)} div)" for d in drops]
+        header = f"{escape(name)} — {fmt_div(total)} div"
+        items = [f"• {escape(d.item)} ({fmt_div(d.value)} div)" for d in drops]
         players.append({"header": header, "items": items, "hidden": 0})
 
     def build() -> str:

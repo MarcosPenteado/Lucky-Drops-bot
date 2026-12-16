@@ -14,7 +14,12 @@ def load_apelidos(path: str = "config.toml") -> dict[str, int]:
         return {}
     with open(path, "rb") as f:
         data = tomllib.loads(f.read().decode("utf-8-sig"))
-    return {str(k): int(v) for k, v in data.get("apelidos", {}).items()}
+    # placeholders (0) and anything that isn't a positive integer are ignored
+    return {
+        str(k): v
+        for k, v in data.get("apelidos", {}).items()
+        if isinstance(v, int) and not isinstance(v, bool) and v > 0
+    }
 
 
 def main() -> None:
@@ -28,7 +33,8 @@ def main() -> None:
         intents=discord.Intents.default(),
         guild_id=int(guild) if guild else None,
     )
-    bot.run(token)
+    # root_logger=True so the bot's own warnings/errors (lucky.*) are shown too
+    bot.run(token, root_logger=True)
 
 
 if __name__ == "__main__":

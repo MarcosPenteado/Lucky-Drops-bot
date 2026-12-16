@@ -1,3 +1,11 @@
 [apelidos]
-# apelido = id do usuario no Discord
-Paylon = 123456789012345678
+# apelido (como está na lista antiga) = id do usuario no Discord
+# Troque cada 0 pelo ID real ANTES de alguém usar o bot.
+# Enquanto estiver 0, a linha é ignorada.
+Paylon = 0  # troque 0 pelo ID do Discord
+Nidi = 0  # troque 0 pelo ID do Discord
+TORTUGA = 0  # troque 0 pelo ID do Discord
+Penemu = 0  # troque 0 pelo ID do Discord
+Seedola = 0  # troque 0 pelo ID do Discord
+Dread = 0  # troque 0 pelo ID do Discord
+Rogue = 0  # troque 0 pelo ID do Discord

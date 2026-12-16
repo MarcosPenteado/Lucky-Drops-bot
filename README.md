@@ -38,8 +38,10 @@ python -m pip install -r requirements.txt
    - Send Messages
    - Embed Links
    - Read Message History
-   - Manage Messages (necessário para fixar o placar)
+   - Pin Messages (em português, **Fixar Mensagens**; necessário para fixar o placar)
 4. Copie a URL gerada no final da página, abra no navegador e escolha o servidor.
+
+Se o bot já estava no servidor antes, ou se o `/placar` disser que não conseguiu fixar: em **Configurações do servidor > Cargos**, abra o cargo do bot e ligue **Fixar Mensagens**.
 
 ## 4. Configurar `.env` e `config.toml`
 
@@ -63,20 +65,21 @@ Abra o `.env` no Bloco de Notas e preencha:
 
 ### `config.toml` (apelidos)
 
-Na seção `[apelidos]`, ligue o apelido de cada amigo, **do jeito que está escrito na lista antiga**, ao ID dele no Discord (botão direito no usuário > **Copiar ID do usuário**). Exemplo:
+O `config.toml` já vem com os 7 nomes da lista antiga, cada um com o valor `0`:
 
 ```toml
 [apelidos]
-Paylon = 111111111111111111
-Nidi = 222222222222222222
-TORTUGA = 333333333333333333
-Penemu = 444444444444444444
-Seedola = 555555555555555555
-Dread = 666666666666666666
-Rogue = 777777777777777777
+Paylon = 0  # troque 0 pelo ID do Discord
+Nidi = 0  # troque 0 pelo ID do Discord
+...
 ```
 
-Isso faz o histórico importado ficar ligado a cada pessoa. Quem não estiver na lista aparece com o nome de exibição do Discord.
+**Antes de qualquer pessoa usar o bot**, troque **cada** `0` pelo ID do Discord da pessoa (no Discord: botão direito no usuário > **Copiar ID do usuário**). Não mude os nomes: eles precisam ficar **do jeito que estão escritos na lista antiga**. Depois de editar, feche e abra o bot de novo (`python run.py`).
+
+Isso liga o histórico importado a cada pessoa. Atenção:
+
+- Um nome que ficar com `0` é ignorado. Se essa pessoa usar o bot, ela vira um **jogador separado**, com o nome de exibição do Discord, e os drops novos não somam com o histórico importado.
+- Quem não estiver na lista (amigo novo) aparece com o nome de exibição do Discord. Isso é normal.
 
 ## 5. Importar a lista atual (uma vez só, antes de ligar o bot)
 
@@ -105,7 +108,9 @@ Deixe a janela aberta. Depois, no canal onde quer o placar, use `/placar` **uma 
 | `/desfazer` | Desfaz o último drop que **você** registrou. |
 | `/remover` | Mostra um menu com seus drops recentes para você apagar um. |
 | `/placar` | Posta e fixa o placar no canal atual (útil se a mensagem sumir). |
-| `/novaliga nome:1.1` | Arquiva o placar da liga atual no canal e começa uma liga nova do zero. Por padrão, só quem tem a permissão **Gerenciar Servidor**. |
+| `/novaliga nome:1.1` | Arquiva o placar da liga atual no canal e começa uma liga nova, com todo mundo em 0. Por padrão, só quem tem a permissão **Gerenciar Servidor**. |
+
+Se uma resposta do bot terminar com "(placar não atualizou — use /placar)", o drop foi salvo, mas o placar fixado não mudou: use `/placar` para postar de novo. Se aparecer "Erro: confira o placar antes de repetir", olhe o placar antes de repetir o comando, para não registrar o mesmo drop duas vezes.
 
 ## Seus dados
 

@@ -97,11 +97,22 @@ class Storage:
         return self._league(row)
 
     def new_league(self, name: str) -> League:
+        """Start a new active league; players carry over (at 0), drops don't."""
+        prev = self._db.execute(
+            "SELECT id FROM leagues WHERE active = 1 ORDER BY id DESC LIMIT 1"
+        ).fetchone()
         with self._db:
             self._db.execute("UPDATE leagues SET active = 0")
             cur = self._db.execute(
                 "INSERT INTO leagues (name, active) VALUES (?, 1)", (name,)
             )
+            if prev is not None:
+                self._db.execute(
+                    "INSERT INTO players (league_id, name, discord_id) "
+                    "SELECT ?, name, discord_id FROM players "
+                    "WHERE league_id = ? ORDER BY id",
+                    (cur.lastrowid, prev["id"]),
+                )
         row = self._db.execute(
             "SELECT * FROM leagues WHERE id = ?", (cur.lastrowid,)
         ).fetchone()
@@ -146,6 +157,16 @@ class Storage:
             (lid, discord_id),
         ).fetchone()
         return row["id"] if row else None
+
+    def find_player_by_name(self, name: str) -> tuple[int, int | None] | None:
+        """Non-creating lookup (case-insensitive): (player id, discord id)."""
+        lid = self.active_league().id
+        row = self._db.execute(
+            "SELECT id, discord_id FROM players "
+            "WHERE league_id = ? AND name = ? COLLATE NOCASE ORDER BY id LIMIT 1",
+            (lid, name),
+        ).fetchone()
+        return (row["id"], row["discord_id"]) if row else None
 
     # --- drops ---------------------------------------------------------
     def add_drop(self, player_id: int, item: str, value: float, created_by: int) -> int:
@@ -193,5 +214,6 @@ class Storage:
         for p in players:
             drops = self.drops_for_player(p["id"])
             out.append((p["name"], sum(d.value for d in drops), drops))
-        out.sort(key=lambda t: (-t[1], t[0].casefold()))
+        # round so float noise (0.1 + 0.2) doesn't break ties shown as equal
+        out.sort(key=lambda t: (-round(t[1], 2), t[0].casefold()))
         return out
