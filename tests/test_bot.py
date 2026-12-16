@@ -3,6 +3,7 @@ import pytest
 
 from lucky.bot import board_title, create_bot, parse_valor, resolve_player
 from lucky.storage import Storage
+from run import load_apelidos
 
 
 @pytest.mark.parametrize(
@@ -50,3 +51,17 @@ def test_create_bot_commands():
     bot = create_bot(s, {}, intents=discord.Intents.default())
     names = {c.name for c in bot.tree.get_commands()}
     assert names == {"drop", "desfazer", "remover", "placar", "novaliga"}
+
+
+def test_load_apelidos_example():
+    assert load_apelidos("config.example.toml") == {"Paylon": 123456789012345678}
+
+
+def test_load_apelidos_missing(tmp_path):
+    assert load_apelidos(str(tmp_path / "nope.toml")) == {}
+
+
+def test_load_apelidos_bom(tmp_path):
+    p = tmp_path / "c.toml"
+    p.write_bytes(b"\xef\xbb\xbf[apelidos]\nA = 1\n")
+    assert load_apelidos(str(p)) == {"A": 1}

@@ -13,7 +13,7 @@ def load_apelidos(path: str = "config.toml") -> dict[str, int]:
     if not os.path.exists(path):
         return {}
     with open(path, "rb") as f:
-        data = tomllib.load(f)
+        data = tomllib.loads(f.read().decode("utf-8-sig"))
     return {str(k): int(v) for k, v in data.get("apelidos", {}).items()}
 
 
